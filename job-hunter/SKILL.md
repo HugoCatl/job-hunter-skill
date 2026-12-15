@@ -1,11 +1,11 @@
 ---
 name: job-hunter
-description: End-to-end job search agent. Rebuilds the user's CV (3 designs + one tailored version per offer), updates LinkedIn and InfoJobs, researches openings, and applies from the user's own Chrome after they approve a shortlist. Use when the user asks to find a job, apply to jobs, update their CV/LinkedIn/InfoJobs, or "búscame trabajo".
+description: End-to-end job search agent. Rebuilds the user's CV (3 designs + one tailored version per offer), polishes LinkedIn, InfoJobs and GitHub, scores offers against the profile, applies from the user's own Chrome after they approve a shortlist, and prepares interviews. Use when the user asks to find a job, apply to jobs, update their CV/LinkedIn/InfoJobs/GitHub, prepare an interview, or "búscame trabajo".
 ---
 
 # Job Hunter
 
-Run a complete job search for the user: CV → profiles → research → shortlist → applications → report.
+Run a complete job search for the user: CV → profiles → research & fit score → shortlist → applications → report → interviews.
 Everything happens in the user's own Chrome (Claude in Chrome), with their existing sign-ins.
 **Always talk to the user in their language** (the scripts support `es` and `en` output).
 
@@ -14,6 +14,8 @@ Files in this skill:
 | Path | What it is |
 |---|---|
 | `scripts/build_cv.py` | JSON → one-page A4 CV (HTML + PDF) in 3 designs: `classic`, `modern`, `editorial`. Spanish or English labels. Clickable links. |
+| `scripts/fit_score.py` | Offer text + profile → 0-100 fit score, verdict (✅/⚠️/❌), matched skills, skills to move up in the CV, honest gaps, hard requirements (years, degree, English, licence). |
+| `scripts/github_readme.py` | profile.json → GitHub profile README (stack, featured repos, contact). |
 | `scripts/tracker.py` | Application log (`applications.csv`): add, list, check duplicates, summary table. |
 | `scripts/browser/capture_file_input.js` | Exposes a site's hidden file input as `cv-file-input` for `file_upload`, without opening the native picker. |
 | `scripts/browser/set_value.js` | Fills long text into React/Vue fields without dropped letters. |
@@ -23,7 +25,9 @@ Files in this skill:
 | `scripts/browser/infojobs_helpers.js` | `IJ.option / radio / text / press / skill / search / requirements` for InfoJobs. |
 | `references/linkedin.md` | LinkedIn profile editing + Easy Apply playbook. |
 | `references/infojobs.md` | InfoJobs CV editing + applications playbook (Spain). |
-| `references/other-portals.md` | Indeed, Tecnoempleo, Welcome to the Jungle, company sites. |
+| `references/other-portals.md` | Tecnoempleo, Ticjob, Manfred, Welcome to the Jungle, Indeed, recruiters, ATS, remote boards. |
+| `references/github-profile.md` | GitHub audit, pins, profile README, repo descriptions/READMEs. |
+| `references/interview-prep.md` | Company research, STAR stories, likely questions, honest gap answers, mock interview. |
 | `references/cv-writing.md` | How to tailor a CV and write the short application message. |
 | `templates/profile.example.json` | Example input for `build_cv.py` (fictional person). |
 
@@ -44,7 +48,7 @@ Read the matching reference file before working on each platform.
 
 ## Workflow
 
-Create a visible task list (TaskCreate) with one item per phase below and keep it updated.
+Create a visible task list (TaskCreate) with one item per phase below and keep it updated. If the user only wants one part (e.g. "prepárame la entrevista con X", "arréglame el GitHub", "¿encajo en esta oferta?"), jump straight to that phase and still follow the rules.
 
 ### Phase 1 — Intake
 
@@ -71,21 +75,27 @@ Write everything into `profile.json` (same shape as `templates/profile.example.j
 
 - **LinkedIn** → `references/linkedin.md` (experience highlights, skills, projects, About, top-5 skills, headline check).
 - **InfoJobs** (Spain) → `references/infojobs.md` (experience, studies, skills, languages, job preferences, attached CV).
+- **Tecnoempleo / Manfred / others** (Spain, tech) → `references/other-portals.md`: create or update the profile only if the user wants to be on that portal (ask once, list the candidates).
+- **GitHub** → `references/github-profile.md`: audit, then propose pins + profile README (`scripts/github_readme.py`) + descriptions for the pinned repos. Public changes only after the user approves the plan.
 - Re-read every text you wrote: some typing methods drop letters. Fix typos before moving on.
 
 ### Phase 4 — Research & shortlist
 
 - Search each platform with the user's roles + area + seniority filters (recipes in the reference files).
-- For each candidate offer extract requirements (years, degree, English, stack) with `scripts/browser/extract_requirements.js`.
-- Classify: ✅ fits · ⚠️ stretch (asks 1–2 more years, or a missing key tech) · ❌ discard (far above level, unpaid, wrong field, language they don't speak).
+- Search the Spanish tech boards too (Tecnoempleo, Ticjob, Manfred, Welcome to the Jungle, Indeed) — see `references/other-portals.md`.
+- For each candidate offer save the text (`get_page_text` or `scripts/browser/extract_requirements.js`) to `offers/<company>_<role>.txt` and score it:
+  ```bash
+  python3 scripts/fit_score.py profile.json offers/acme_junior-dev.txt   # exit 0 fits · 1 stretch · 2 discard
+  ```
+- Classify with the score as a starting point, then read the offer: ✅ fits · ⚠️ stretch (asks 1–2 more years, or a missing key tech) · ❌ discard (far above level, unpaid, wrong field, language they don't speak). The score is a heuristic; override it when the offer says otherwise and say why.
 - Check the tracker to skip offers already applied to: `python3 scripts/tracker.py check --company X --title Y`.
-- Present the shortlist (company, role, place/modality, why it fits, risks) with AskUserQuestion multi-select.
+- Present the shortlist (company, role, place/modality, score, why it fits, risks) with AskUserQuestion multi-select.
 
 ### Phase 5 — Tailor & apply
 
 For each approved offer:
 
-1. Tailor the CV JSON (headline, About, order of projects and skills, language of the offer) and build a neutral-named PDF:
+1. Tailor the CV JSON (headline, About, order of projects and skills, language of the offer). Use the fit score's **"you have it but the CV doesn't show it"** list: move those skills/projects up. Never add the **gaps**. Build a neutral-named PDF:
    ```bash
    python3 scripts/build_cv.py profile_ai.json --style editorial --lang en --out out/ --name "Alex_Garcia_CV_EN"
    ```
@@ -101,7 +111,11 @@ Finish with:
 - What you discarded and why.
 - What the user must check: inferred values, honest "0/No" answers that may hurt, profile issues (wrong desired job, old skills, wrong licence…).
 - Platforms still pending a login.
-- Offer the next step (message the recruiter of the best-fit offer, try more portals, set up a weekly scheduled task to repeat Phase 4–5).
+- Offer the next step (prepare an interview, try more portals, polish GitHub if not done, set up a weekly scheduled task to repeat Phase 4–5).
+
+### Phase 7 — Interviews (when a company answers)
+
+Follow `references/interview-prep.md`: ask format/date, research the company, run `fit_score.py` on the offer, build the dossier (pitch, 3 STAR stories from real facts, likely questions with guide answers, honest answers for each gap, questions for them, salary and logistics) as a doc, offer a mock interview, and update the tracker (`--status interview`). After the interview, draft a short thank-you message for the user to send.
 
 ## Browser tips (all platforms)
 
