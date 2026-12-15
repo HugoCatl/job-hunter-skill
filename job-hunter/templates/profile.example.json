@@ -1,0 +1,85 @@
+{
+  "name": "Alex García López",
+  "year": "2026",
+  "role": { "es": "Desarrollador · IA aplicada, Python y React", "en": "Software Developer · Applied AI, Python & React" },
+  "badge": { "es": "Cursando Especialización en Ciberseguridad", "en": "Currently studying Cybersecurity" },
+  "photo": "",
+  "contact": {
+    "phone": "600 000 000",
+    "email": "alex.garcia@example.com",
+    "location": "Valencia, España",
+    "linkedin": "https://www.linkedin.com/in/alex-garcia-example",
+    "github": "https://github.com/alexgarcia-example",
+    "website": ""
+  },
+  "about": {
+    "es": "Desarrollador junior centrado en <b>IA aplicada y desarrollo full stack</b>. He construido una plataforma interna con LLMs y llevado una aplicación propia de la idea a producción con usuarios reales. Me adapto rápido y me gusta resolver problemas completos, no solo tareas.",
+    "en": "Junior developer focused on <b>applied AI and full-stack development</b>. I built an internal LLM-powered platform and shipped my own app from idea to production with real users. I learn fast and enjoy owning whole problems, not just tasks."
+  },
+  "experience": [
+    {
+      "title": { "es": "Desarrollador Junior", "en": "Junior Developer" },
+      "company": "Empresa Ejemplo S.L.",
+      "dates": { "es": "mar. 2026 – dic. 2026", "en": "Mar 2026 – Dec 2026" },
+      "sub": { "es": "Híbrido · Empecé en prácticas (mar. – may. 2026)", "en": "Hybrid · Started as an intern (Mar – May 2026)" },
+      "bullets": {
+        "es": ["Desarrollo desde cero de una <b>plataforma interna con IA</b> para analizar datos.", "Integración de <b>modelos de lenguaje (LLMs)</b> en los servicios de la empresa.", "APIs REST y automatización de procesos con Python."],
+        "en": ["Built an <b>internal AI platform</b> for data analysis from scratch.", "Integrated <b>large language models (LLMs)</b> into company services.", "REST APIs and process automation with Python."]
+      }
+    },
+    {
+      "title": { "es": "Técnico de soporte IT", "en": "IT Support Technician" },
+      "company": "Logística Ejemplo",
+      "dates": { "es": "2024 – 2025", "en": "2024 – 2025" },
+      "sub": "Valencia",
+      "bullets": {
+        "es": ["Soporte y formación a usuarios del ERP de almacén.", "Consultas SQL para resolver incidencias."],
+        "en": ["User support and training on the warehouse ERP.", "SQL queries to resolve incidents."]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": { "es": "Plataforma de reservas municipal", "en": "Municipal booking platform" },
+      "tag": { "es": "En producción", "en": "In production" },
+      "stack": "React · Stripe · PostgreSQL · Vercel · PWA",
+      "bullets": {
+        "es": ["<b>Proyecto de principio a fin</b> para un cliente del sector público, hasta la puesta en producción.", "Reservas y pagos online, con usuarios reales a diario."],
+        "en": ["<b>End-to-end delivery</b> for a public-sector client, up to production launch.", "Bookings and online payments, with real daily users."]
+      }
+    },
+    {
+      "name": "Asistente IA open source",
+      "tag": "Open source",
+      "stack": "Python · Gemini API · Whisper",
+      "bullets": {
+        "es": ["Convierte voz y capturas de pantalla en notas enlazadas con búsqueda semántica."],
+        "en": ["Turns voice and screenshots into linked notes with semantic search."]
+      }
+    }
+  ],
+  "skills": [
+    { "group": "IA", "items": ["LLMs / Agentes", "IA multimodal"], "highlight": true },
+    { "group": { "es": "Lenguajes", "en": "Languages" }, "items": ["Python", "TypeScript", "C#", "SQL"] },
+    { "group": "Web", "items": ["React", "Next.js", "Angular"] },
+    { "group": { "es": "Datos y cloud", "en": "Data & cloud" }, "items": ["PostgreSQL", "Power BI", "AWS", "Vercel"] },
+    { "group": { "es": "Herramientas", "en": "Tools" }, "items": ["Git & GitHub", "Docker"] }
+  ],
+  "education": [
+    { "title": { "es": "Especialización en Ciberseguridad", "en": "Specialisation in Cybersecurity" }, "dates": { "es": "2026 – 2027", "en": "2026 – 2027" }, "detail": { "es": "IES Ejemplo · En curso", "en": "IES Ejemplo · In progress" } },
+    { "title": { "es": "CFGS Desarrollo de Aplicaciones Multiplataforma", "en": "Higher VET Diploma in Multiplatform App Development" }, "dates": "2024 – 2026", "detail": "IES Ejemplo" }
+  ],
+  "languages": { "es": ["Castellano (nativo)", "Inglés (B2)"], "en": ["Spanish (native)", "English (B2)"] },
+  "licence": "B",
+  "answers": {
+    "salary_eur_gross_year": 24000,
+    "english_level": "B2",
+    "availability": { "es": "Incorporación inmediata", "en": "Immediately available" },
+    "years": { "Python": 1, "React": 1, "SQL": 1, "AI / LLMs": 1, "C#": 1 },
+    "university_degree": false,
+    "relocate": false,
+    "remote_ok": true,
+    "on_site_areas": ["Valencia"],
+    "avoid_sectors": []
+  }
+}
