@@ -50,7 +50,7 @@ Only want one piece? Ask for it directly:
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["📄 Your CV<br/>+ 4 questions"] --> B["🎨 CV<br/>3 designs · ES/EN · Word"]
     B --> C["🔧 Profiles<br/>LinkedIn · InfoJobs<br/>Tecnoempleo · GitHub"]
     C --> D["🔎 Research<br/>+ fit score"]

@@ -50,7 +50,7 @@ Nació durante una búsqueda de empleo real en España, y cada regla que tiene v
 ## Cómo funciona
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["📄 Tu CV<br/>+ 4 preguntas"] --> B["🎨 CV<br/>3 diseños · ES/EN · Word"]
     B --> C["🔧 Perfiles<br/>LinkedIn · InfoJobs<br/>Tecnoempleo · GitHub"]
     C --> D["🔎 Búsqueda<br/>+ puntuación"]
