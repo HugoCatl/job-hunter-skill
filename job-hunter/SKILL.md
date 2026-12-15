@@ -14,11 +14,15 @@ Files in this skill:
 | Path | What it is |
 |---|---|
 | `scripts/build_cv.py` | JSON → one-page A4 CV (HTML + PDF) in 3 designs: `classic`, `modern`, `editorial`. Spanish or English labels. Clickable links. |
+| `scripts/build_docx.py` | profile.json → Word CV (.docx, clickable links, photo) and optional PDF via LibreOffice. |
+| `scripts/app_message.py` | Drafts the short application message (LinkedIn / email / cover letter) and follow-ups, from real profile facts only. |
+| `scripts/extract_photo.py` | Pulls the profile photo (with transparency) out of the user's existing CV PDF. |
 | `scripts/fit_score.py` | Offer text + profile → 0-100 fit score, verdict (✅/⚠️/❌), matched skills, skills to move up in the CV, honest gaps, hard requirements (years, degree, English, licence). |
 | `scripts/github_readme.py` | profile.json → GitHub profile README (stack, featured repos, contact). |
-| `scripts/tracker.py` | Application log (`applications.csv`): add, list, check duplicates, summary table. |
+| `scripts/tracker.py` | Application log (`applications.csv`): add, list, check duplicates, update, follow-ups due, summary table. |
 | `scripts/browser/capture_file_input.js` | Exposes a site's hidden file input as `cv-file-input` for `file_upload`, without opening the native picker. |
 | `scripts/browser/set_value.js` | Fills long text into React/Vue fields without dropped letters. |
+| `scripts/browser/verify_text.js` | Re-reads the page after saving and reports any word that didn't land exactly ("Vercel" → "ercel"). |
 | `scripts/browser/extract_requirements.js` | Pulls years / degree / English / modality lines from any job page. |
 | `scripts/browser/list_linkedin_cards.js` | Lists LinkedIn search results (title, company, place, flags). |
 | `scripts/browser/linkedin_easy_apply_step.js` | Advances an Easy Apply dialog until questions or review. |
@@ -54,7 +58,7 @@ Create a visible task list (TaskCreate) with one item per phase below and keep i
 
 Ask for / read:
 
-- **Current CV** (PDF/DOCX). Extract text, and the photo with `pdfimages -png cv.pdf img` (rebuild transparency from the mask image if there is one).
+- **Current CV** (PDF/DOCX). Extract the text, and the photo with `python3 scripts/extract_photo.py cv.pdf --out photo.png` (look at it before using it).
 - **What changed:** current or finished job (end date), new achievements, studies in progress.
 - **Real links:** LinkedIn custom URL, GitHub, portfolio. If they paste a placeholder like `/in/Name`, point it out.
 - **Preferences** (one AskUserQuestion call, up to 4 questions): area + remote/hybrid, target roles (3–5), minimum salary, English level. Then availability, driving licence, sectors to avoid.
@@ -68,8 +72,12 @@ Write everything into `profile.json` (same shape as `templates/profile.example.j
    ```bash
    python3 scripts/build_cv.py profile.json --style all --lang es --out out/
    ```
-2. If they want Word, use the `docx` skill (docx-js) with Windows-safe fonts (Calibri, Georgia) and convert to PDF with LibreOffice.
-3. Write a short application message/email in the user's tone (see `references/cv-writing.md`), ending with a request for an interview.
+2. If they want Word (some portals and recruiters ask for it): `python3 scripts/build_docx.py profile.json --pdf --out out/`. Check the PDF is still one page.
+3. Draft the short application message, then rewrite it in the user's tone (see `references/cv-writing.md`):
+   ```bash
+   python3 scripts/app_message.py profile.json --company Acme --role "Junior AI Developer" --why "<one real reason>" [--referral] [--lang en] [--channel email|cover]
+   ```
+   `--referral` mentions an acquaintance at the company **without a name**; only if it's true. Ask before naming anyone.
 
 ### Phase 3 — Profiles
 
@@ -77,7 +85,7 @@ Write everything into `profile.json` (same shape as `templates/profile.example.j
 - **InfoJobs** (Spain) → `references/infojobs.md` (experience, studies, skills, languages, job preferences, attached CV).
 - **Tecnoempleo / Manfred / others** (Spain, tech) → `references/other-portals.md`: create or update the profile only if the user wants to be on that portal (ask once, list the candidates).
 - **GitHub** → `references/github-profile.md`: audit, then propose pins + profile README (`scripts/github_readme.py`) + descriptions for the pinned repos. Public changes only after the user approves the plan.
-- Re-read every text you wrote: some typing methods drop letters. Fix typos before moving on.
+- After every save, verify what landed: set `window.__expect = [...texts you wrote]` and run `scripts/browser/verify_text.js`. Fix every reported word before moving on (some typing methods drop letters).
 
 ### Phase 4 — Research & shortlist
 
@@ -111,7 +119,7 @@ Finish with:
 - What you discarded and why.
 - What the user must check: inferred values, honest "0/No" answers that may hurt, profile issues (wrong desired job, old skills, wrong licence…).
 - Platforms still pending a login.
-- Offer the next step (prepare an interview, try more portals, polish GitHub if not done, set up a weekly scheduled task to repeat Phase 4–5).
+- Offer the next step (prepare an interview, try more portals, polish GitHub if not done, keep it running — Phase 8).
 
 ### Phase 7 — Interviews (when a company answers)
 
@@ -125,3 +133,12 @@ Follow `references/interview-prep.md`: ask format/date, research the company, ru
 - **File uploads:** never click an upload button (opens a native dialog). Use `scripts/browser/capture_file_input.js`, then `file_upload` with a file inside the session's working folder.
 - Avoid `await` sleeps that span a navigation; trigger the click with `setTimeout(() => btn.click(), 50)` and read the result in the next call.
 - If the extension disconnects: tell the user to check the computer is awake, Chrome is open and the extension is signed in with the same account; then resume exactly where you stopped (the tracker tells you).
+
+### Phase 8 — Keep it running (optional)
+
+Offer once, at the end of the first run:
+
+- **Follow-ups:** `python3 scripts/tracker.py followup --days 10` lists applications with no news. For each, draft `app_message.py … --followup` and show it; the user sends it (or approves sending it, one by one). Then `tracker.py update --id N --notes "follow-up DD/MM"`.
+- **Recurring search:** if the session has scheduling tools, offer a scheduled task (e.g. Monday and Thursday morning) whose prompt is: *"Use the job-hunter skill with my saved profile.json and applications.csv: search new offers from the last 4 days on LinkedIn, InfoJobs and Tecnoempleo for <roles> in <area>, skip ones already in the tracker, score them, and send me the shortlist. Do not apply to anything until I approve."* Applying always waits for the user's approval in chat.
+- Keep `profile.json`, `applications.csv` and `offers/` in one folder the user owns, so every run starts from the same data.
+
