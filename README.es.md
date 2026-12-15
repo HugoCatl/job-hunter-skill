@@ -9,9 +9,12 @@ Le das tu CV a Claude y él se encarga del resto, **desde tu propio Chrome**:
 3. **Actualiza tus perfiles**:
    - **LinkedIn:** experiencia, proyectos y aptitudes destacadas.
    - **InfoJobs:** experiencia, estudios, habilidades, preferencias y CV adjunto.
-4. **Busca ofertas**, lee los requisitos y te enseña una **lista corta** (✅ encaja · ⚠️ a la desesperada · ❌ descartada).
+   - **Portales tech españoles:** Tecnoempleo, Manfred, Ticjob…
+   - **GitHub:** repos fijados, README de perfil y descripciones de los proyectos.
+4. **Busca ofertas**, les da una **puntuación de encaje** con tu perfil y te enseña una **lista corta** (✅ encaja · ⚠️ al límite · ❌ descartada).
 5. **Envía las candidaturas** que apruebes (Solicitud sencilla de LinkedIn, InfoJobs y otros portales) y **apunta cada una en un registro**.
 6. Te da un **informe** con lo que se ha enviado, lo que se ha descartado y por qué, y lo que conviene que revises.
+7. **Te prepara las entrevistas:** investiga la empresa, te escribe el pitch y tus historias STAR con tu experiencia real, las preguntas probables, cómo responder con honestidad a lo que no sabes, y hace un simulacro contigo.
 
 | Clásico | Moderno | Editorial |
 |---|---|---|
@@ -51,6 +54,20 @@ python3 job-hunter/scripts/build_cv.py job-hunter/templates/profile.example.json
 ```
 
 Necesitas Python 3.8 o superior y Google Chrome/Chromium para el PDF. Cada campo de texto puede ser un texto normal o `{"es": "...", "en": "..."}`. Para poner negrita usa `<b>…</b>`.
+
+**Puntuar una oferta contra tu perfil:**
+
+```bash
+python3 job-hunter/scripts/fit_score.py job-hunter/templates/profile.example.json oferta.txt
+```
+
+Devuelve una nota de 0 a 100, lo que tienes, lo que tienes pero el CV no destaca y lo que te falta (eso nunca se añade al CV).
+
+**Generar el README de tu perfil de GitHub:**
+
+```bash
+python3 job-hunter/scripts/github_readme.py job-hunter/templates/profile.example.json --out README.md
+```
 
 **Registrar y consultar candidaturas:**
 
