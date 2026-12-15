@@ -244,13 +244,6 @@ The workflow, CV builder, tracker, messages and interview prep are generic. The 
 Portals' terms may limit automation. The skill works at human pace, in your own logged-in browser, only on offers you approve — you remain responsible for what is sent.
 </details>
 
-## Roadmap
-
-- [ ] Playbooks for more countries (UK, Germany, LatAm portals)
-- [ ] Import a profile from LinkedIn's data export
-- [ ] More CV designs
-- [ ] Calibrate `fit_score.py` on a larger set of real offers
-
 ## Contributing
 
 Issues and PRs are welcome — especially portal playbooks (UIs change often) and new CV designs. Keep the ground rules: nothing invented, the user approves, the user types passwords.

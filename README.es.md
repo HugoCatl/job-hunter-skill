@@ -223,13 +223,6 @@ El flujo, el generador de CV, el registro, los mensajes y la preparación de ent
 Las condiciones de los portales pueden limitar la automatización. La skill va a ritmo humano, usa tu propio navegador con tu sesión iniciada y solo se inscribe en las ofertas que apruebas. Tú sigues siendo responsable de lo que se envía.
 </details>
 
-## Próximos pasos
-
-- [ ] Guías para más países (Reino Unido, Alemania, portales de Latinoamérica)
-- [ ] Importar el perfil desde la exportación de datos de LinkedIn
-- [ ] Más diseños de CV
-- [ ] Afinar `fit_score.py` con más ofertas reales
-
 ## Contribuir
 
 Las issues y PR son bienvenidas, sobre todo guías de portales (las webs cambian a menudo) y diseños de CV nuevos. Respeta las reglas: no inventar nada, el usuario aprueba y el usuario pone las contraseñas.
