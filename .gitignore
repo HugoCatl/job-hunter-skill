@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+out/
+offers/
+applications.csv
+profile*.json
+!job-hunter/templates/profile.example.json
+*.pdf
+.DS_Store
