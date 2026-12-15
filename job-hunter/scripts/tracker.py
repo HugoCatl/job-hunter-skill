@@ -7,6 +7,7 @@
   tracker.py update --id 3 --status interview [--notes ...]
   tracker.py list [--status applied]
   tracker.py summary                                         # markdown table for the final report
+  tracker.py followup [--days 10]                            # applications with no news after N days
 
 The file defaults to ./applications.csv (override with --file or JOB_TRACKER_FILE).
 Statuses: shortlisted, applied, discarded, interview, offer, rejected.
@@ -65,6 +66,9 @@ def main():
     l.add_argument("--status")
 
     sp.add_parser("summary")
+
+    fu = sp.add_parser("followup")
+    fu.add_argument("--days", type=int, default=10)
     args = ap.parse_args()
 
     path = pathlib.Path(args.file)
@@ -106,6 +110,19 @@ def main():
         for r in rows:
             if not args.status or r["status"] == args.status:
                 print(f"#{r['id']:>3} {r['date']} {r['platform']:<9} {r['status']:<11} {r['company']} — {r['title']} ({r['location']})")
+
+    elif args.cmd == "followup":
+        today = dt.date.today()
+        due = [r for r in rows if r["status"] == "applied"
+               and (today - dt.date.fromisoformat(r["date"])).days >= args.days]
+        if not due:
+            print(f"nothing to follow up (no 'applied' older than {args.days} days)")
+        for r in due:
+            age = (today - dt.date.fromisoformat(r["date"])).days
+            print(f"#{r['id']:>3} {age:>3}d  {r['platform']:<9} {r['company']} — {r['title']}  {r['url']}")
+        if due:
+            print("\nDraft each message with: app_message.py profile.json --company X --role Y --followup")
+            print("Then: tracker.py update --id N --notes 'follow-up sent DD/MM'  (or --status rejected)")
 
     elif args.cmd == "summary":
         applied = [r for r in rows if r["status"] != "discarded"]
