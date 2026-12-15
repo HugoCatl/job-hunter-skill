@@ -22,6 +22,8 @@ Keep a JSON per variant (`profile_ai.json`, `profile_fullstack.json`…) so they
 
 ## Application message (email / LinkedIn / cover letter)
 
+Start from `scripts/app_message.py` (it only uses profile facts), then rewrite it in the user's voice.
+
 5–7 lines, the user's tone, no clichés:
 
 1. Who they are + core stack.
